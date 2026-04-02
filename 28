@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>露營區搜尋平台</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+    }
+    .search-box {
+      margin-bottom: 20px;
+    }
+    input, select {
+      padding: 8px;
+      margin-right: 10px;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .detail {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🏕️ 露營區搜尋平台</h1>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="搜尋露營區名稱">
+
+  <select id="typeFilter">
+    <option value="">全部類型</option>
+    <option value="懶人露營">懶人露營</option>
+    <option value="自搭帳">自搭帳</option>
+  </select>
+
+  <select id="featureFilter">
+    <option value="">全部設施</option>
+    <option value="冷氣">冷氣</option>
+    <option value="看星星">看星星</option>
+    <option value="寵物友善">寵物友善</option>
+    <option value="露營車">露營車</option>
+  </select>
+
+  <button onclick="filterData()">搜尋</button>
+</div>
+
+<div id="list"></div>
+
+<div id="detail" class="detail" style="display:none;"></div>
+
+<script>
+const camps = [
+  {
+    name: "星空露營區",
+    type: "懶人露營",
+    address: "南投縣仁愛鄉",
+    price: "3000/晚",
+    features: ["看星星", "冷氣", "獨立衛浴"],
+    description: "超美星空＋免搭帳"
+  },
+  {
+    name: "海景露營地",
+    type: "自搭帳",
+    address: "台東縣成功鎮",
+    price: "800/晚",
+    features: ["看海", "寵物友善"],
+    description: "可以看海的營地"
+  },
+  {
+    name: "森林系營地",
+    type: "懶人露營",
+    address: "新竹縣尖石鄉",
+    price: "2500/晚",
+    features: ["森林", "露營車"],
+    description: "森林放鬆系露營"
+  }
+];
+
+function renderList(data) {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data.forEach((camp, index) => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <h3>${camp.name}</h3>
+      <p>${camp.type}｜${camp.price}</p>
+      <p>${camp.address}</p>
+    `;
+    div.onclick = () => showDetail(index);
+    list.appendChild(div);
+  });
+}
+
+function showDetail(index) {
+  const camp = camps[index];
+  const detail = document.getElementById("detail");
+
+  detail.style.display = "block";
+  detail.innerHTML = `
+    <h2>${camp.name}</h2>
+    <p><b>地址：</b>${camp.address}</p>
+    <p><b>類型：</b>${camp.type}</p>
+    <p><b>價格：</b>${camp.price}</p>
+    <p><b>特殊設施：</b>${camp.features.join(", ")}</p>
+    <p><b>介紹：</b>${camp.description}</p>
+  `;
+}
+
+function filterData() {
+  const keyword = document.getElementById("searchInput").value;
+  const type = document.getElementById("typeFilter").value;
+  const feature = document.getElementById("featureFilter").value;
+
+  const filtered = camps.filter(camp => {
+    return (
+      camp.name.includes(keyword) &&
+      (type === "" || camp.type === type) &&
+      (feature === "" || camp.features.includes(feature))
+    );
+  });
+
+  renderList(filtered);
+}
+
+// 初始載入
+renderList(camps);
+</script>
+
+</body>
+</html>
